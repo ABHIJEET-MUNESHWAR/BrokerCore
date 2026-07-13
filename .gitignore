@@ -1,0 +1,20 @@
+# Binaries and build output (anchored to repo root to avoid ignoring source
+# packages that happen to be named bin/ or out/).
+/bin/
+/out/
+/dist/
+
+# Test & coverage artifacts
+coverage.out
+coverage.html
+*.test
+*.prof
+
+# Local env
+.env
+.env.local
+
+# Editor/OS
+.idea/
+.vscode/
+.DS_Store

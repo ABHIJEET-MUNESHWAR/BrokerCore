@@ -1,0 +1,52 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "panels": [
+    {
+      "title": "Orders Placed (rate)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "sum(rate(brokercore_orders_placed_total[1m])) by (side)", "legendFormat": "{{side}}" }
+      ]
+    },
+    {
+      "title": "Order Rejections (rate)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "sum(rate(brokercore_orders_rejected_total[1m])) by (code)", "legendFormat": "{{code}}" }
+      ]
+    },
+    {
+      "title": "PlaceOrder Latency (p50/p95/p99)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "histogram_quantile(0.50, sum(rate(brokercore_order_place_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p50" },
+        { "expr": "histogram_quantile(0.95, sum(rate(brokercore_order_place_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p95" },
+        { "expr": "histogram_quantile(0.99, sum(rate(brokercore_order_place_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p99" }
+      ]
+    },
+    {
+      "title": "Venue Circuit Breaker State",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 8 },
+      "targets": [
+        { "expr": "brokercore_circuit_breaker_state{dependency=\"venue\"}", "legendFormat": "state" }
+      ]
+    },
+    {
+      "title": "In-flight Orders",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 8 },
+      "targets": [
+        { "expr": "brokercore_inflight_orders", "legendFormat": "inflight" }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "title": "BrokerCore Overview",
+  "uid": "brokercore-overview",
+  "version": 1
+}

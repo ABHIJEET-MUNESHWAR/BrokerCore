@@ -1,0 +1,98 @@
+{
+  "info": {
+    "name": "BrokerCore API",
+    "description": "REST facade for the BrokerCore brokerage order-lifecycle service. gRPC is the primary internal API (see proto/broker/v1/broker.proto); this collection exercises the REST/JSON edge.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "orderId", "value": "" },
+    { "key": "accountId", "value": "acct-1" }
+  ],
+  "item": [
+    {
+      "name": "Place Order (market buy)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('created', () => pm.response.code === 201);",
+              "const json = pm.response.json();",
+              "if (json.order && json.order.id) { pm.collectionVariables.set('orderId', json.order.id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/v1/orders", "host": ["{{baseUrl}}"], "path": ["v1", "orders"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"client_order_id\": \"postman-{{$guid}}\",\n  \"account_id\": \"{{accountId}}\",\n  \"symbol\": \"AAPL\",\n  \"side\": \"BUY\",\n  \"type\": \"MARKET\",\n  \"time_in_force\": \"DAY\",\n  \"quantity\": 100\n}"
+        }
+      }
+    },
+    {
+      "name": "Place Order (limit sell)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/v1/orders", "host": ["{{baseUrl}}"], "path": ["v1", "orders"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"account_id\": \"{{accountId}}\",\n  \"symbol\": \"AAPL\",\n  \"side\": \"SELL\",\n  \"type\": \"LIMIT\",\n  \"time_in_force\": \"GTC\",\n  \"quantity\": 50,\n  \"limit_price\": { \"currency\": \"USD\", \"minor_units\": 15000 }\n}"
+        }
+      }
+    },
+    {
+      "name": "Get Order",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/v1/orders/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["v1", "orders", "{{orderId}}"] }
+      }
+    },
+    {
+      "name": "List Account Orders",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/v1/accounts/{{accountId}}/orders?limit=50&offset=0",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "accounts", "{{accountId}}", "orders"],
+          "query": [{ "key": "limit", "value": "50" }, { "key": "offset", "value": "0" }]
+        }
+      }
+    },
+    {
+      "name": "Cancel Order",
+      "request": {
+        "method": "POST",
+        "url": { "raw": "{{baseUrl}}/v1/orders/{{orderId}}/cancel", "host": ["{{baseUrl}}"], "path": ["v1", "orders", "{{orderId}}", "cancel"] }
+      }
+    },
+    {
+      "name": "Settle Order",
+      "request": {
+        "method": "POST",
+        "url": { "raw": "{{baseUrl}}/v1/orders/{{orderId}}/settle", "host": ["{{baseUrl}}"], "path": ["v1", "orders", "{{orderId}}", "settle"] }
+      }
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/healthz", "host": ["{{baseUrl}}"], "path": ["healthz"] }
+      }
+    },
+    {
+      "name": "Readiness",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/readyz", "host": ["{{baseUrl}}"], "path": ["readyz"] }
+      }
+    }
+  ]
+}
