@@ -1,32 +1,54 @@
-run:
-  timeout: 5m
-  tests: true
-
-# Generated protobuf code is not linted.
-issues:
-  exclude-dirs:
-    - gen
+version: "2"
 
 linters:
   enable:
-    - errcheck
-    - govet
-    - staticcheck
-    - ineffassign
-    - unused
-    - gofmt
-    - goimports
-    - misspell
-    - unconvert
     - bodyclose
-    - noctx
     - errorlint
     - gocritic
+    - misspell
+    - noctx
+    - unconvert
+  settings:
+    errcheck:
+      check-type-assertions: true
+    govet:
+      enable-all: true
+      disable:
+        # Struct-field memory alignment is a micro-optimisation, not a bug.
+        - fieldalignment
+        # Variable shadowing (e.g. re-declaring `err` in an if) is idiomatic Go.
+        - shadow
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    paths:
+      - gen
+      - third_party$
+      - builtin$
+      - examples$
+    rules:
+      # Test code intentionally uses sentinel `==`/`!=` comparisons, unchecked
+      # http client calls, and duplicated args; hold it to a lighter standard.
+      - path: _test\.go
+        linters:
+          - errcheck
+          - errorlint
+          - gocritic
+          - noctx
+          - unparam
 
-linters-settings:
-  errcheck:
-    check-type-assertions: true
-  govet:
-    enable-all: true
-    disable:
-      - fieldalignment
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  exclusions:
+    generated: lax
+    paths:
+      - gen
+      - third_party$
+      - builtin$
+      - examples$

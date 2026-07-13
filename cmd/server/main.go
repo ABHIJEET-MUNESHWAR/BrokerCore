@@ -28,6 +28,7 @@ import (
 	"github.com/ABHIJEET-MUNESHWAR/BrokerCore/internal/platform/observability"
 	"github.com/ABHIJEET-MUNESHWAR/BrokerCore/internal/platform/resilience"
 	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"google.golang.org/grpc"
 )
@@ -52,7 +53,7 @@ func run() error {
 
 	// Observability: metrics registry + tracing.
 	reg := prometheus.NewRegistry()
-	reg.MustRegister(prometheus.NewGoCollector(), prometheus.NewProcessCollector(prometheus.ProcessCollectorOpts{}))
+	reg.MustRegister(collectors.NewGoCollector(), collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}))
 	metrics := observability.NewMetrics(reg)
 
 	_, shutdownTracing, err := observability.SetupTracing(rootCtx, observability.TracingConfig{
@@ -119,7 +120,8 @@ func run() error {
 	)
 	brokerv1.RegisterOrderServiceServer(grpcServer, grpcapi.NewServer(svc))
 
-	grpcLis, err := net.Listen("tcp", cfg.GRPCAddr)
+	var lc net.ListenConfig
+	grpcLis, err := lc.Listen(rootCtx, "tcp", cfg.GRPCAddr)
 	if err != nil {
 		return err
 	}
